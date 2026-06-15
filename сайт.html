@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог костюмів</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1206;
+      --gold:      #b8862e;
+      --gold-lt:   #e8c96a;
+      --cream:     #faf6ef;
+      --warm:      #f0e8d8;
+      --muted:     #7a6a52;
+      --card-bg:   #ffffff;
+      --border:    #ddd3be;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--ink);
+      padding: 28px 32px 22px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,.35);
+    }
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 700;
+      color: var(--gold-lt);
+      letter-spacing: .04em;
+    }
+    header p {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 220px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: .9rem;
+      background: var(--card-bg);
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s;
+    }
+    #search:focus { border-color: var(--gold); }
+
+    .filter-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      font-size: .82rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .18s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--gold-lt);
+      font-weight: 500;
+    }
+
+    .count {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* ── TAGS STRIP ── */
+    .tags-strip {
+      max-width: 1200px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag-btn {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-size: .76rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tag-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .tag-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      max-width: 1200px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(26,18,6,.12);
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      background: var(--warm);
+      display: block;
+    }
+    .card-img-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border);
+      font-size: 2.5rem;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-category {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .card-size {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .card-tag {
+      font-size: .68rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--warm);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26,18,6,.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+    }
+    @media (max-width: 560px) {
+      .modal { grid-template-columns: 1fr; }
+    }
+
+    .modal-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: 16px 0 0 16px;
+      display: block;
+    }
+    @media (max-width: 560px) {
+      .modal-img { border-radius: 16px 16px 0 0; aspect-ratio: 4/3; }
+    }
+
+    .modal-info {
+      padding: 28px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-category {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .modal-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .modal-size {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .modal-desc {
+      font-size: .88rem;
+      line-height: 1.65;
+      color: #3a2e1e;
+      flex: 1;
+    }
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .modal-tag {
+      font-size: .72rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--warm);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: var(--gold-lt);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+    .modal-close:hover { background: #333; }
+
+    /* ── STATES ── */
+    .state {
+      max-width: 1200px;
+      margin: 60px auto;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .state-icon { font-size: 3rem; margin-bottom: 16px; }
+    .state h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .state p { color: var(--muted); font-size: .9rem; }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--warm);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>✦ Каталог костюмів ✦</h1>
+  <p>Прокат &amp; продаж</p>
+</header>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input id="search" type="text" placeholder="Пошук за назвою або описом…" />
+  </div>
+  <div id="cat-btns" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+  <span class="count" id="count"></span>
+</div>
+
+<!-- Tags strip -->
+<div class="tags-strip" id="tag-btns"></div>
+
+<!-- Grid -->
+<div class="grid" id="grid"></div>
+
+<!-- Loading / Empty states -->
+<div class="state" id="state-loading">
+  <div class="spinner"></div>
+  <p>Завантаження каталогу…</p>
+</div>
+<div class="state" id="state-empty" style="display:none">
+  <div class="state-icon">🎭</div>
+  <h2>Нічого не знайдено</h2>
+  <p>Спробуйте змінити пошуковий запит або фільтри</p>
+</div>
+<div class="state" id="state-error" style="display:none">
+  <div class="state-icon">⚠️</div>
+  <h2>Не вдалося завантажити дані</h2>
+  <p id="error-msg"></p>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <img class="modal-img" id="modal-img" src="" alt="" />
+    <div class="modal-info">
+      <div class="modal-category" id="modal-cat"></div>
+      <div class="modal-name" id="modal-name"></div>
+      <div class="modal-size" id="modal-size"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="modal-tags" id="modal-tags"></div>
+    </div>
+    <button class="modal-close" id="modal-close">✕</button>
+  </div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════
+  //  НАЛАШТУВАННЯ — змініть ID таблиці тут
+  // ══════════════════════════════════════════
+  const SHEET_ID   = '1geQTND41siY5pobPYLqFZWjgVMCm51Zpa7bEv_8uJMU';
+  const SHEET_NAME = 'Аркуш1'; // назва аркуша в таблиці
+
+  // Назви стовпців (точно як у заголовку таблиці)
+  const COL = {
+    num:      'Номер',
+    name:     'Название',
+    photo:    'Фото',
+    category: 'Категорія',
+    tags:     'Теги',
+    size:     'Розмір',
+    desc:     'Описание',
+  };
+  // ══════════════════════════════════════════
+
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+  let allItems = [];
+  let activeCategory = 'Усі';
+  let activeTags = new Set();
+
+  // Convert Google Drive share link → direct image URL
+  function driveImgUrl(raw) {
+    if (!raw) return null;
+    const m = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`;
+    if (raw.startsWith('http')) return raw;
+    return null;
+  }
+
+  // Parse tags from cell (newline or comma separated)
+  function parseTags(raw) {
+    if (!raw) return [];
+    return raw.split(/[\n,]+/).map(t => t.trim()).filter(Boolean);
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.replace(/^[^(]+\(/, '').replace(/\);?\s*$/, ''));
+      const cols = json.table.cols.map(c => c.label);
+      const rows = json.table.rows;
+
+      allItems = rows
+        .map(row => {
+          const get = colName => {
+            const i = cols.indexOf(colName);
+            if (i === -1) return '';
+            const cell = row.c[i];
+            return cell && cell.v != null ? String(cell.v).trim() : '';
+          };
+          return {
+            num:      get(COL.num),
+            name:     get(COL.name),
+            photo:    driveImgUrl(get(COL.photo)),
+            category: get(COL.category),
+            tags:     parseTags(get(COL.tags)),
+            size:     get(COL.size),
+            desc:     get(COL.desc),
+          };
+        })
+        .filter(item => item.name); // skip empty rows
+
+      buildFilters();
+      render();
+      document.getElementById('state-loading').style.display = 'none';
+    } catch (e) {
+      document.getElementById('state-loading').style.display = 'none';
+      document.getElementById('state-error').style.display = 'block';
+      document.getElementById('error-msg').textContent =
+        'Перевірте, що таблиця відкрита для всіх за посиланням. ' + e.message;
+    }
+  }
+
+  function buildFilters() {
+    // Categories
+    const cats = ['Усі', ...new Set(allItems.map(i => i.category).filter(Boolean))];
+    const catWrap = document.getElementById('cat-btns');
+    catWrap.innerHTML = '';
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (cat === 'Усі' ? ' active' : '');
+      btn.textContent = cat;
+      btn.onclick = () => {
+        activeCategory = cat;
+        catWrap.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      };
+      catWrap.appendChild(btn);
+    });
+
+    // Tags
+    const allTags = [...new Set(allItems.flatMap(i => i.tags))].sort();
+    const tagWrap = document.getElementById('tag-btns');
+    tagWrap.innerHTML = '';
+    allTags.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.className = 'tag-btn';
+      btn.textContent = tag;
+      btn.onclick = () => {
+        if (activeTags.has(tag)) {
+          activeTags.delete(tag);
+          btn.classList.remove('active');
+        } else {
+          activeTags.add(tag);
+          btn.classList.add('active');
+        }
+        render();
+      };
+      tagWrap.appendChild(btn);
+    });
+  }
+
+  function render() {
+    const query = document.getElementById('search').value.toLowerCase();
+    const filtered = allItems.filter(item => {
+      if (activeCategory !== 'Усі' && item.category !== activeCategory) return false;
+      if (activeTags.size > 0 && ![...activeTags].every(t => item.tags.includes(t))) return false;
+      if (query) {
+        const haystack = [item.name, item.desc, item.category, ...item.tags].join(' ').toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    document.getElementById('count').textContent =
+      filtered.length === allItems.length
+        ? `${allItems.length} костюмів`
+        : `${filtered.length} з ${allItems.length}`;
+
+    if (filtered.length === 0) {
+      document.getElementById('state-empty').style.display = 'block';
+    } else {
+      document.getElementById('state-empty').style.display = 'none';
+      filtered.forEach((item, idx) => {
+        grid.appendChild(createCard(item, idx));
+      });
+    }
+  }
+
+  function createCard(item) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      ${item.photo
+        ? `<img class="card-img" src="${item.photo}" alt="${item.name}" loading="lazy" />`
+        : `<div class="card-img-placeholder">🎭</div>`}
+      <div class="card-body">
+        <div class="card-category">${item.category || ''}</div>
+        <div class="card-name">${item.name}</div>
+        ${item.size ? `<div class="card-size">Розмір: ${item.size}</div>` : ''}
+        <div class="card-tags">
+          ${item.tags.map(t => `<span class="card-tag">${t}</span>`).join('')}
+        </div>
+      </div>`;
+    card.onclick = () => openModal(item);
+    return card;
+  }
+
+  function openModal(item) {
+    document.getElementById('modal-img').src = item.photo || '';
+    document.getElementById('modal-img').style.display = item.photo ? 'block' : 'none';
+    document.getElementById('modal-cat').textContent = item.category || '';
+    document.getElementById('modal-name').textContent = item.name;
+    document.getElementById('modal-size').textContent = item.size ? `Розмір: ${item.size}` : '';
+    document.getElementById('modal-desc').textContent = item.desc || '';
+    document.getElementById('modal-tags').innerHTML =
+      item.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+    document.getElementById('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('overlay').onclick = e => {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('search').addEventListener('input', render);
+
+  loadData();
+</script>
+</body>
+</html>
